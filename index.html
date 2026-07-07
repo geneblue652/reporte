@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>VELOCIMETROS CHARLY</title>
+
+<link rel="stylesheet" href="styles.css">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+</head>
+
+<body>
+
+<div class="contenedor">
+
+<button type="button" onclick="window.location.href='index3.html'" style="margin-bottom:16px; padding:10px 16px; border:none; border-radius:8px; background:#000; color:#fff; cursor:pointer;">⬅ Volver</button>
+
+<table>
+  <thead>
+    <tr>
+      <th>NUM</th>
+      <th>VEHÍCULO</th>
+      <th>FOTO 1</th>
+      <th>FOTO 2</th>
+      <th>FOTO 3</th>
+      <th>VIN</th>
+      <th>VIN</th>
+      <th>WHATSAPP</th>
+      <th>FECHA</th>
+    </tr>
+  </thead>
+  <tbody id="tablaRegistros"></tbody>
+</table>
+
+<div class="botones">
+  <button type="button" onclick="guardarDatos()">Guardar</button>
+  <input type="text" id="reportName" placeholder="Nombre del reporte" style="margin-left:8px;padding:6px;border-radius:6px;border:1px solid #ccc;">
+  <button type="button" onclick="saveReportAs()">Guardar como reporte</button>
+  <button type="button" onclick="nuevoReporte()">Nuevo reporte</button>
+  <button type="button" onclick="descargarWord()">Abrir en Word</button>
+  <button type="button" onclick="enviarWhatsApp()">Enviar WhatsApp</button>
+</div>
+
+<div style="margin-top:18px;">
+  <h3 style="margin:6px 0;color:#000;">Reportes guardados</h3>
+  <div id="savedReports"></div>
+</div>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KM Report</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f2f2f2;
+  margin: 0;
+  padding: 15px;
+}
+
+.container {
+  max-width: 1200px;
+  margin: auto;
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.2);
+}
+
+h1, h2 {
+  text-align: center;
+  margin: 0;
+}
+
+h1 {
+  font-size: 28px;
+  margin-bottom: 5px;
+}
+
+h2 {
+  font-size: 18px;
+  margin-bottom: 20px;
+  color: #555;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  margin-top: 20px;
+}
+
+input, select, button {
+  padding: 12px;
+  border: 1px solid #333;
+  border-radius: 5px;
+  font-size: 14px;
+}
+
+input, select {
+  background: white;
+}
+
+button {
+  background: #000;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+button:hover {
+  background: #333;
+}
+
+button.red {
+  background: #e74c3c;
+}
+
+button.red:hover {
+  background: #c0392b;
+}
+
+button.gray {
+  background: #555;
+}
+
+button.gray:hover {
+  background: #333;
+}
+
+.folder {
+  border: 2px solid #333;
+  padding: 12px;
+  margin-top: 12px;
+  border-radius: 8px;
+  background: #fafafa;
+}
+
+.folder-title {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.folder-title:hover {
+  color: #0066cc;
+}
+
+.file-box {
+  border: 1px solid #ddd;
+  padding: 15px;
+  margin-top: 15px;
+  background: white;
+  border-radius: 5px;
+}
+
+.file-box h3 {
+  margin: 0 0 10px 0;
+  color: #333;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+th, td {
+  border: 1px solid #333;
+  padding: 8px;
+  text-align: center;
+  font-size: 12px;
+}
+
+th {
+  background: #333;
+  color: white;
+  font-weight: bold;
+}
+
+.top-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.record-item {
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  margin-top: 8px;
+  background: #f9f9f9;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.record-item:hover {
+  background: #f0f0f0;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.record-actions {
+  margin-top: 10px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.record-actions button {
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.textarea-container {
+  margin-bottom: 15px;
+  width: 100%;
+}
+
+#whatsappText {
+  width: 100%;
+  height: 120px;
+  border: 1px solid #333;
+  border-radius: 5px;
+  padding: 10px;
+  font-size: 14px;
+  font-family: monospace;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<button onclick="window.location.href='index3.html'" style="margin-bottom:16px; padding:12px 18px; border:none; border-radius:6px; background:#000; color:#fff; cursor:pointer;">⬅ Volver</button>
+
+<h1>VELOCIMETROS CHARLY</h1>
+<h2>REPORTE DE KILOMETRAJES</h2>
+
+<div class="grid">
+  <select id="folderSelect"></select>
+  <input type="text" id="newFolder" placeholder="Nueva carpeta">
+  <button onclick="crearCarpeta()">CREAR CARPETA</button>
+  <input type="text" id="placas" placeholder="PLACAS">
+  <input type="text" id="vin" placeholder="VIN">
+  <input type="date" id="fechaRegistro" title="Selecciona la fecha del registro">
+</div>
+
+<div class="top-buttons">
+  <div class="textarea-container">
+    <textarea id="whatsappText" placeholder="PEGA AQUÍ EL TEXTO DE WHATSAPP"></textarea>
+  </div>
+</div>
+
+<div class="top-buttons">
+  <button onclick="importarWhatsApp()">IMPORTAR WHATSAPP</button>
+  <button onclick="agregarRegistro()">AGREGAR VEHÍCULO</button>
+</div>
+
+<div id="folders"></div>
+
+</div>
+
+<script>
+
+// Inicializar fecha actual
+function establecerFechaActual() {
+  let hoy = new Date().toISOString().split('T')[0];
+  document.getElementById('fechaRegistro').value = hoy;
+}
+
+// Convertir formato ISO (yyyy-mm-dd) a formato dd/mm/yyyy
+function isoAFormato(isoString) {
+  if (!isoString) return '';
+  console.log('Fecha ISO recibida:', isoString);
+  const partes = isoString.split('-');
+  console.log('Partes:', partes);
+  if (partes.length !== 3) return '';
+  const año = partes[0];
+  const mes = partes[1];
+  const dia = partes[2];
+  const resultado = `${dia}/${mes}/${año}`;
+  console.log('Fecha formateada:', resultado);
+  return resultado;
+}
+
+// Convertir formato dd/mm/yyyy a formato ISO (yyyy-mm-dd)
+function formatoAISO(formatoString) {
+  if (!formatoString) return '';
+  const partes = formatoString.split('/');
+  if (partes.length !== 3) return '';
+  const dia = partes[0];
+  const mes = partes[1];
+  const año = partes[2];
+  return `${año}-${mes}-${dia}`;
+}
+
+let data = JSON.parse(localStorage.getItem('kmreportmaster')) || {
+  folders: ['AVEO', 'L200', 'ELANTRA', 'SENTRA'],
+  records: []
+};
+
+function saveData() {
+  localStorage.setItem('kmreportmaster', JSON.stringify(data));
+}
+
+function renderFolderSelect() {
+  let select = document.getElementById('folderSelect');
+  select.innerHTML = '';
+  data.folders.forEach(f => {
+    select.innerHTML += `<option value="${f}">${f}</option>`;
+  });
+}
+
+function crearCarpeta() {
+  let nombre = document.getElementById('newFolder').value.trim().toUpperCase();
+
+  if (!nombre) {
+    alert('Escribe un nombre para la carpeta');
+    return;
+  }
+
+  if (data.folders.includes(nombre)) {
+    alert('Esta carpeta ya existe');
+    return;
+  }
+
+  data.folders.push(nombre);
+  saveData();
+  renderFolderSelect();
+  renderFolders();
+  document.getElementById('newFolder').value = '';
+}
+
+function importarWhatsApp() {
+  let texto = document.getElementById('whatsappText').value;
+  let lineas = texto.split('\n');
+  let auto = '';
+  let placa = '';
+  let vin = '';
+
+  lineas.forEach(linea => {
+    let l = linea.replace(/\*/g, '').trim();
+
+    if (l.includes('AUTO')) {
+      auto = l.split(':')[1]?.trim() || '';
+      
+      let autoUpper = auto.toUpperCase();
+      if (!data.folders.includes(autoUpper) && autoUpper !== '') {
+        data.folders.push(autoUpper);
+        saveData();
+        renderFolders();
+        renderFolderSelect();
+      }
+    }
+
+    if (l.includes('PLACA')) {
+      placa = l.split(':')[1]?.trim() || '';
+    }
+
+    if (l.includes('VIN')) {
+      vin = l.split(':')[1]?.trim() || '';
+    }
+  });
+
+  document.getElementById('folderSelect').value = auto.toUpperCase();
+  document.getElementById('placas').value = placa;
+  document.getElementById('vin').value = vin;
+  document.getElementById('whatsappText').value = '';
+}
+
+function agregarRegistro() {
+  let folder = document.getElementById('folderSelect').value;
+  let placas = document.getElementById('placas').value.trim().toUpperCase();
+  let vin = document.getElementById('vin').value.trim().toUpperCase();
+  let fecha = document.getElementById('fechaRegistro').value;
+
+  if (!folder || !placas || !fecha) {
+    alert('Por favor completa todos los datos requeridos (carpeta, placas y fecha)');
+    return;
+  }
+
+  // Convertir fecha de formato ISO a formato dd/mm/yyyy
+  let fechaFormato = isoAFormato(fecha);
+
+  let existentes = data.records.filter(r => r.folder === folder);
+  let archivo = 'R' + (Math.floor(existentes.length / 20) + 1);
+
+  data.records.push({
+    folder,
+    archivo,
+    placas,
+    vin,
+    obs: fechaFormato
+  });
+
+  saveData();
+  renderFolders();
+
+  // Limpiar campos
+  document.getElementById('placas').value = '';
+  document.getElementById('vin').value = '';
+  establecerFechaActual();
+
+  alert('Registro agregado correctamente');
+}
+
+function editarRegistro(index) {
+  let r = data.records[index];
+
+  let nuevaPlaca = prompt('PLACAS', r.placas);
+  if (nuevaPlaca === null) return;
+
+  let nuevoVin = prompt('VIN', r.vin);
+  if (nuevoVin === null) return;
+
+  // Para la fecha, crear un dialogo más amigable
+  let fechaActual = r.obs; // Formato: dd/mm/yyyy
+  let isoFecha = formatoAISO(fechaActual);
+  
+  let novaFecha = prompt('FECHA (formato: dd/mm/yyyy)\nEjemplo: 02/06/2026', fechaActual);
+  if (novaFecha === null) return;
+
+  // Validar formato de fecha
+  if (!/^\d{2}\/\d{2}\/\d{4}$/.test(novaFecha)) {
+    alert('Formato de fecha inválido. Usa dd/mm/yyyy\nEjemplo: 02/06/2026');
+    editarRegistro(index);
+    return;
+  }
+
+  data.records[index].placas = nuevaPlaca.toUpperCase();
+  data.records[index].vin = nuevoVin.toUpperCase();
+  data.records[index].obs = novaFecha;
+
+  saveData();
+  renderFolders();
+}
+
+function borrarRegistro(index) {
+  if (confirm('¿Estás seguro de que deseas borrar este registro?')) {
+    data.records.splice(index, 1);
+    saveData();
+    renderFolders();
+  }
+}
+
+function borrarCarpeta(nombre) {
+  if (confirm('¿Estás seguro? Esto borrará la carpeta completa y todos sus registros.')) {
+    data.folders = data.folders.filter(f => f !== nombre);
+    data.records = data.records.filter(r => r.folder !== nombre);
+    saveData();
+    renderFolderSelect();
+    renderFolders();
+  }
+}
+
+function generarPDF(folder, file) {
+  let registros = data.records.filter(r => r.folder === folder && r.archivo === file);
+  let filas = '';
+
+  for (let i = 0; i < 20; i++) {
+    let r = registros[i];
+
+    if (r) {
+      filas += `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${folder}</td>
+          <td>${r.placas}</td>
+          <td>${r.vin}</td>
+          <td>${r.obs}</td>
+        </tr>
+      `;
+    } else {
+      filas += `
+        <tr>
+          <td>${i + 1}</td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+        </tr>
+      `;
+    }
+  }
+
+  let ventana = window.open('', '', 'width=1600,height=900');
+
+  ventana.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>${folder}_${file}</title>
+      <style>
+        @page {
+          size: landscape;
+          margin: 10mm;
+        }
+
+        body {
+          font-family: Arial;
+          padding: 5px;
+        }
+
+        h1, h2 {
+          text-align: center;
+          margin: 0;
+          line-height: 1.1;
+        }
+
+        .info {
+          margin-top: 10px;
+          text-align: right;
+          font-size: 14px;
+        }
+
+        table {
+          width: 100%;
+          border-collapse: collapse;
+          margin-top: 20px;
+        }
+
+        th, td {
+          border: 1px solid black;
+          padding: 3px;
+          text-align: center;
+          font-size: 9px;
+          height: 18px;
+        }
+
+        th {
+          background: white;
+          color: black;
+          font-weight: bold;
+        }
+      </style>
+    </head>
+
+    <body>
+
+      <h1>VELOCIMETROS CHARLY</h1>
+      <h2>REPORTE DE KILOMETRAJES</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>NUM</th>
+            <th>VEHICULO</th>
+            <th>PLACAS</th>
+            <th>VIN</th>
+            <th>OBSERVACIONES</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          ${filas}
+        </tbody>
+      </table>
+
+    </body>
+    </html>
+  `);
+
+  ventana.document.close();
+  ventana.print();
+}
+
+function renderFolders() {
+  let div = document.getElementById('folders');
+  div.innerHTML = '';
+
+  data.folders.forEach(folder => {
+    let records = data.records.filter(r => r.folder === folder);
+    let archivos = {};
+
+    records.forEach(r => {
+      if (!archivos[r.archivo]) {
+        archivos[r.archivo] = [];
+      }
+      archivos[r.archivo].push(r);
+    });
+
+    div.innerHTML += `
+      <div class="folder">
+        <div class="folder-title" onclick="toggleFolder('${folder}')">
+          📁 ${folder} (${records.length} registros)
+        </div>
+
+        <div class="top-buttons">
+          <button onclick="borrarCarpeta('${folder}')" class="red">BORRAR CARPETA</button>
+        </div>
+
+        <div id="content_${folder}" style="display:none;">
+          ${Object.keys(archivos).map(file => `
+            <div class="file-box">
+              <h3>📄 ${folder}_${file} (${archivos[file].length} vehículos)</h3>
+
+              <div class="top-buttons">
+                <button class="gray" onclick="generarPDF('${folder}','${file}')">
+                  📥 DESCARGAR PDF
+                </button>
+              </div>
+
+              <div style="margin-top:15px;">
+                ${archivos[file].map((r, index) => `
+                  <div class="record-item">
+                    <strong>🚗 Placas:</strong> ${r.placas}<br>
+                    <strong>🔧 VIN:</strong> ${r.vin || '-'}<br>
+                    <strong>📅 Fecha:</strong> ${r.obs}
+
+                    <div class="record-actions">
+                      <button onclick="editarRegistro(${index})" style="background:#555;">
+                        ✏️ EDITAR
+                      </button>
+                      <button onclick="borrarRegistro(${index})" class="red">
+                        🗑 BORRAR
+                      </button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  });
+}
+
+function toggleFolder(folder) {
+  let div = document.getElementById('content_' + folder);
+
+  if (div.style.display === 'none') {
+    div.style.display = 'block';
+  } else {
+    div.style.display = 'none';
+  }
+}
+
+// Inicializar
+establecerFechaActual();
+renderFolderSelect();
+renderFolders();
+
+</script>
+
+</body>
+</html>

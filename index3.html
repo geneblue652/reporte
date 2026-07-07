@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Portada - Reportes</title>
+  <style>
+    html,body{height:100%;margin:0}
+    body{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background: linear-gradient(180deg,#0b5ed7 0%, #7fbfff 100%);
+      font-family: Arial, Helvetica, sans-serif;
+      color:#fff;
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+      padding:36px 28px;
+      border-radius:12px;
+      text-align:center;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+      min-width:320px;
+    }
+
+    h1{margin:0 0 8px;font-size:34px;font-weight:700;letter-spacing:0.5px}
+    p{display:none;margin:0 0 18px;color:rgba(255,255,255,0.9)}
+
+    .actions{display:flex;flex-direction:column;gap:16px;align-items:center}
+    .actions + .actions{margin-top:28px}
+    .btn{
+      display:inline-flex;align-items:center;gap:10px;padding:18px 26px;border-radius:14px;border:none;cursor:pointer;font-weight:700;font-size:18px;text-decoration:none;
+      background:#fff;color:#0b5ed7;box-shadow:0 6px 16px rgba(11,94,215,0.16);
+      width:220px;
+      justify-content:center;
+    }
+
+    .btn.secondary{background:#fff;color:#0b5ed7;border:2px solid rgba(255,255,255,0.18)}
+
+    .btn:active{transform:translateY(1px)}
+
+    @media (max-width:420px){.actions{width:100%}.btn{width:100%;max-width:260px}}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>KILOMETRAJES JAZZ</h1>
+
+    <div class="actions">
+      <a class="btn" href="index2.html">📄 Reporte</a>
+    </div>
+
+    <div class="actions">
+      <a class="btn secondary" href="index.html">📷 Fotos</a>
+    </div>
+  </div>
+</body>
+</html>
